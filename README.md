@@ -42,6 +42,19 @@ Flight `2018-09-11-11-56-30_engine_failure` (a locked test flight), 115 seconds,
 
 Every pitfall gives a higher F1 than the honest 0.62. Step 9 catches every fault second, but only because the threshold was chosen after looking at this flight, and it also raises 5 false alarms before the fault.
 
+### Step 6 replayed: the accuracy trap
+
+`python replay.py --accuracy-trap` streams all 37 development flights second by second and counts the same forest answers twice. Top: all 3279 real seconds (508 faults, 15.5 %). Bottom: the same 508 fault seconds plus 508 normal seconds drawn at random (seed 0), so half are faults.
+
+![Accuracy trap replay: with the real class imbalance above, balanced below](docs/pitfalls/step06_accuracy_trap.gif)
+
+| | Seconds | TP | FP | FN | TN | Always "normal" | Forest accuracy | Recall |
+|---|---|---|---|---|---|---|---|---|
+| with the trap (real share) | 3279 | 194 | 16 | 314 | 2755 | 84.5 % | 89.9 % | 38.2 % |
+| without the trap (balanced) | 1016 | 194 | 1 | 314 | 507 | 50.0 % | 69.0 % | 38.2 % |
+
+The forest and its answers on the fault seconds do not change, so recall stays 38.2 %. Only the number of normal seconds changes, and accuracy falls from 89.9 % to 69.0 %. The high accuracy came from the many normal seconds, not from finding faults. Running values per second: `results/accuracy_trap__with.csv` and `results/accuracy_trap__without.csv`.
+
 ### Steps on all flights
 
 Steps 6, 7, 8 and 10 only show up over many flights. `python replay.py --summary` replays all 37 development flights (3279 seconds, 508 fault seconds), each one predicted by a forest trained on the other session folds. Counts from `results/summary_steps_6_7_8_10.csv`.
@@ -66,6 +79,7 @@ python replay.py                                                # honest replay,
 python replay.py --pitfall leak --video                         # honest above, leak below, as mp4
 python replay.py --flight <name from --list> --pitfall clock    # any flight, any pitfall
 python replay.py --summary                                      # steps 6, 7, 8, 10
+python replay.py --accuracy-trap                                # step 6 as a replay video
 python replay.py --all-videos                                   # every one-flight step, GIFs in docs/pitfalls
 ```
 
@@ -79,7 +93,7 @@ How the forest is trained: `RandomForestClassifier(n_estimators=300, class_weigh
 |---|---|
 | `replay.py` | the replay: download, train, play, count, video, summary |
 | `results/` | the replays of one engine flight (CSV and mp4 per pitfall) and the summary CSV |
-| `docs/pitfalls/` | one GIF per one-flight step and the summary chart |
+| `docs/pitfalls/` | one GIF per one-flight step, the accuracy trap replay and the summary chart |
 | `docs/sim_flight_tests/` | the simulated flight test videos |
 | `tools/` | MCP servers used during development (screen recorder, robotics) |
 

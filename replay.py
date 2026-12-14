@@ -11,6 +11,7 @@ change one thing and replay it next to the honest detector; steps 6, 7, 8 and 10
     python replay.py --flight 2018-09-11-11-56-30_engine_failure                     # honest replay
     python replay.py --flight 2018-09-11-11-56-30_engine_failure --pitfall leak --video
     python replay.py --summary                                                        # steps 6, 7, 8, 10
+    python replay.py --accuracy-trap                                                  # step 6 as a replay video
     python replay.py --all-videos                                                     # docs/pitfalls/*.gif
 
 One-flight pitfalls (same forest, same flight, one thing changed):
@@ -128,7 +129,8 @@ def report(f, pitfall):
 
 
 # ---------- steps 6, 7, 8, 10: need every development flight
-def summary(d):
+def out_of_fold(d):
+    """Every development second, predicted by a forest trained on the other session folds."""
     dev = d[d.role != "test"].reset_index(drop=True)
     feats = features(dev)
     proba = np.full(len(dev), np.nan)
@@ -136,6 +138,12 @@ def summary(d):
         te = (dev.role == k).to_numpy()
         proba[te] = rf().fit(dev.loc[~te, feats], dev.loc[~te, "label"]).predict_proba(dev.loc[te, feats])[:, 1]
     dev["proba"], dev["alarm"] = proba, alarms(dev, proba, THRESHOLD)
+    return dev
+
+
+def summary(d):
+    dev = out_of_fold(d)
+    proba = dev.proba.to_numpy()
     y = dev.label.to_numpy() == 1
     c = counts(y, dev.alarm); n = len(dev)
     rows = [dict(step=6, check="always says normal", accuracy=(c["fp"] + c["tn"]) / n, recall=0.0, f1=0.0, seconds=n),
@@ -199,6 +207,57 @@ def chart(out):
     plt.close(fig)
 
 
+# ---------- step 6 as a replay: the same answers counted with and without the class imbalance
+def accuracy_trap(d, frames=240):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FFMpegWriter
+    dev = out_of_fold(d)
+    balanced = pd.concat([dev[dev.label == 1], dev[dev.label == 0].sample(n=int((dev.label == 1).sum()), random_state=0)])
+    balanced = balanced.sort_index()                          # keep flight order, as in a replay
+    cases = [("WITH the accuracy trap: all real seconds", dev), ("WITHOUT the trap: same faults + as many normal seconds", balanced)]
+    runs = []
+    for title, s in cases:
+        y, a = (s.label == 1).to_numpy(), s.alarm.to_numpy(bool)
+        n = np.arange(1, len(s) + 1)
+        tp, tn = np.cumsum(a & y), np.cumsum(~a & ~y)
+        r = pd.DataFrame(dict(seconds=n, flight=s.flight.to_numpy(), label=y.astype(int), alarm=a,
+                              forest_accuracy=(tp + tn) / n, always_normal_accuracy=np.cumsum(~y) / n,
+                              recall=tp / np.maximum(np.cumsum(y), 1),
+                              tp=tp, fp=np.cumsum(a & ~y), fn=np.cumsum(~a & y), tn=tn))
+        r.to_csv(RESULTS / f"accuracy_trap__{'with' if s is dev else 'without'}.csv", index=False)
+        runs.append((title, r))
+    fig, axes = plt.subplots(2, 1, figsize=(10, 6.6), dpi=100)
+    out = RESULTS / "accuracy_trap.mp4"
+    writer = FFMpegWriter(fps=24)
+    with writer.saving(fig, str(out), dpi=100):
+        for i in list(np.linspace(0.004, 1, frames)) + [1.0] * 48:   # hold the last frame for 2 s
+            for ax, (title, r) in zip(axes, runs):
+                k = max(int(i * len(r)), 1)
+                s = r.iloc[:k]; last = s.iloc[-1]
+                ax.clear()
+                ax.plot(s.seconds, 100 * s.forest_accuracy, color="#2C3E50", lw=2, label=f"forest accuracy {100 * last.forest_accuracy:.1f} %")
+                ax.plot(s.seconds, 100 * s.always_normal_accuracy, color="#95A5A6", lw=2, ls="--", label=f"always 'normal' accuracy {100 * last.always_normal_accuracy:.1f} %")
+                ax.plot(s.seconds, 100 * s.recall, color="#C0392B", lw=2, label=f"faults caught (recall) {100 * last.recall:.1f} %")
+                ax.set_xlim(0, len(r)); ax.set_ylim(0, 105); ax.set_ylabel("%")
+                ax.set_title(f"{title}\n{int(last.seconds)} of {len(r)} seconds, {int(last.tp + last.fn)} faults so far   "
+                             f"TP {int(last.tp)}  FP {int(last.fp)}  FN {int(last.fn)}  TN {int(last.tn)}", fontsize=10)
+                ax.legend(loc="lower left", fontsize=8)
+                ax.spines[["top", "right"]].set_visible(False)
+            axes[-1].set_xlabel("seconds replayed (37 real ALFA development flights, one after another)")
+            fig.tight_layout()
+            writer.grab_frame()
+    plt.close(fig)
+    DOCS.mkdir(parents=True, exist_ok=True)
+    gif(out, DOCS / "step06_accuracy_trap.gif")
+    for title, r in runs:
+        e = r.iloc[-1]
+        print(f"{title}: {len(r)} seconds, TP {e.tp} FP {e.fp} FN {e.fn} TN {e.tn}, "
+              f"forest accuracy {e.forest_accuracy:.1%}, always normal {e.always_normal_accuracy:.1%}, recall {e.recall:.1%}")
+    print(f"video: {out}")
+
+
 # ---------- videos: honest replay above, pitfall replay below
 def video(flights, out):
     import matplotlib
@@ -243,6 +302,7 @@ def main():
     ap.add_argument("--pitfall", default="none", choices=list(NAME))
     ap.add_argument("--list", action="store_true", help="list the 46 flights and stop")
     ap.add_argument("--summary", action="store_true", help="steps 6, 7, 8 and 10 over all development flights")
+    ap.add_argument("--accuracy-trap", action="store_true", help="step 6 as a replay: with and without the class imbalance")
     ap.add_argument("--video", action="store_true", help="mp4 of the honest replay above the pitfall replay (needs ffmpeg)")
     ap.add_argument("--all-videos", action="store_true", help="one GIF per one-flight pitfall in docs/pitfalls")
     ap.add_argument("--quiet", action="store_true", help="do not print every second")
@@ -255,6 +315,9 @@ def main():
         return
     if a.summary:
         return summary(d)
+    if a.accuracy_trap:
+        RESULTS.mkdir(exist_ok=True)
+        return accuracy_trap(d)
     if a.flight not in set(d.flight):
         raise SystemExit(f"unknown flight {a.flight}; see --list")
     RESULTS.mkdir(exist_ok=True)
