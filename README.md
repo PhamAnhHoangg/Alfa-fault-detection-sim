@@ -10,6 +10,18 @@ Only real data is used. The flights come from the ALFA dataset by Carnegie Mello
 |---|---|
 | ![honest replay](docs/replay_none.gif) | ![leak replay](docs/replay_leak.gif) |
 
+## Simulated flight tests
+
+Flight tests of the detector in the Gazebo Harmonic flight simulator, with its rc_cessna fixed-wing plane: the engine is cut in mid-air and the live dashboard raises the alarm. These flights are simulated, not real, so none of their numbers are used in the results below.
+
+![Simulated flight test: chase camera and live dashboard side by side, engine cut at 25.4 s, alarm at 28 s](docs/sim_flight_tests/demo_side_by_side.gif)
+
+*Chase camera on the left, live alarm dashboard on the right. Engine cut at 25.4 s, alarm at 28 s. [MP4 version](docs/sim_flight_tests/demo_side_by_side.mp4).*
+
+![Simulated flight test: dashboard replay, engine cut at 25 s, alarm 2.6 s later](docs/sim_flight_tests/demo_dashboard.gif)
+
+*Dashboard replay of a simulated flight test. The simulator scripts are in the git history (commit 1782095).*
+
 ## What the replay shows
 
 Each replay changes one thing and keeps the rest the same: same forest, same flight, same alarm rule (probability at least 0.5 for 3 seconds in a row). Flight `2018-09-11-11-56-30_engine_failure`, 115 seconds, 22 fault seconds:
@@ -47,19 +59,7 @@ How the forest is trained: `RandomForestClassifier(n_estimators=300, class_weigh
 | `docs/` | the two replay GIFs above; `docs/sim_flight_tests/` holds the simulated flight test videos |
 | `tools/` | MCP servers used during development (screen recorder, robotics) |
 
-The results in this repo use real flight data only. The simulated flight tests are shown separately below.
-
-## Simulated flight tests
-
-Flight tests of the detector in the Gazebo Harmonic flight simulator, with its rc_cessna fixed-wing plane: the engine is cut in mid-air and the live dashboard raises the alarm. These flights are simulated, not real, so none of their numbers are used in the results above.
-
-![Simulated flight test: chase camera and live dashboard side by side, engine cut at 25.4 s, alarm at 28 s](docs/sim_flight_tests/demo_side_by_side.gif)
-
-*Chase camera on the left, live alarm dashboard on the right. Engine cut at 25.4 s, alarm at 28 s. [MP4 version](docs/sim_flight_tests/demo_side_by_side.mp4).*
-
-![Simulated flight test: dashboard replay, engine cut at 25 s, alarm 2.6 s later](docs/sim_flight_tests/demo_dashboard.gif)
-
-*Dashboard replay of a simulated flight test. The simulator scripts are in the git history (commit 1782095).*
+The results in this repo use real flight data only. The simulated flight tests are shown separately above.
 
 ## License
 
