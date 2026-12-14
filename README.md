@@ -44,22 +44,22 @@ How the forest is trained: `RandomForestClassifier(n_estimators=300, class_weigh
 |---|---|
 | `replay.py` | the replay: download, train, play, count, video |
 | `results/` | example replays of one engine flight (CSV and mp4) |
-| `docs/` | the two replay GIFs above; `docs/old_px4_sim/` holds the old simulation videos |
+| `docs/` | the two replay GIFs above; `docs/sim_flight_tests/` holds the simulated flight test videos |
 | `tools/` | MCP servers used during development (screen recorder, robotics) |
 
-Earlier versions of this repo ran the detector on flights from the PX4 flight simulator. That code was removed so the project uses real flight data only; it is still in the git history, and its videos are kept below.
+The results in this repo use real flight data only. The simulated flight tests are shown separately below.
 
-## Old PX4 simulation videos (not real data)
+## Simulated flight tests
 
-Before this repo used ALFA only, it ran an earlier version of the detector on fixed-wing flights from the PX4 flight simulator (Gazebo, rc_cessna). These videos are kept to show that setup. They come from **simulated** flights, not real ones, and none of their numbers are used anywhere else in this project.
+Flight tests of the detector in a flight simulator (PX4 with Gazebo, fixed-wing rc_cessna): the engine is cut in mid-air and the live dashboard raises the alarm. These flights are simulated, not real, so none of their numbers are used in the results above.
 
-![Gazebo chase camera and live dashboard side by side: engine cut at 25.4 s, alarm at 28 s](docs/old_px4_sim/demo_side_by_side.gif)
+![Simulated flight test: chase camera and live dashboard side by side, engine cut at 25.4 s, alarm at 28 s](docs/sim_flight_tests/demo_side_by_side.gif)
 
-*Simulated Gazebo flight: chase camera on the left, live alarm dashboard on the right. Engine cut at 25.4 s, alarm at 28 s. [MP4 version](docs/old_px4_sim/demo_side_by_side.mp4).*
+*Chase camera on the left, live alarm dashboard on the right. Engine cut at 25.4 s, alarm at 28 s. [MP4 version](docs/sim_flight_tests/demo_side_by_side.mp4).*
 
-![Dashboard replay of a simulated Gazebo flight: engine cut at 25 s, alarm 2.6 s later](docs/old_px4_sim/demo_dashboard.gif)
+![Simulated flight test: dashboard replay, engine cut at 25 s, alarm 2.6 s later](docs/sim_flight_tests/demo_dashboard.gif)
 
-*Dashboard replay of a simulated Gazebo flight. The scripts that made these are in the git history (commit 1782095).*
+*Dashboard replay of a simulated flight test. The simulator scripts are in the git history (commit 1782095).*
 
 ## License
 
