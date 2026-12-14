@@ -51,7 +51,7 @@ The results in this repo use real flight data only. The simulated flight tests a
 
 ## Simulated flight tests
 
-Flight tests of the detector in a flight simulator (PX4 with Gazebo, fixed-wing rc_cessna): the engine is cut in mid-air and the live dashboard raises the alarm. These flights are simulated, not real, so none of their numbers are used in the results above.
+Flight tests of the detector in the Gazebo Harmonic flight simulator, with its rc_cessna fixed-wing plane: the engine is cut in mid-air and the live dashboard raises the alarm. These flights are simulated, not real, so none of their numbers are used in the results above.
 
 ![Simulated flight test: chase camera and live dashboard side by side, engine cut at 25.4 s, alarm at 28 s](docs/sim_flight_tests/demo_side_by_side.gif)
 
