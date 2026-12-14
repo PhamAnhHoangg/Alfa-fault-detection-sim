@@ -1,7 +1,0 @@
-noise,alt_noise_m,climb_noise_mps,detected,median_delay_s,normal_flights_with_alarm,alarm_seconds_before_cut
-0,0.0,0.0,6/6,1.9,0,0
-1,1.0,0.3,6/6,2.4,0,0
-2,2.0,0.6,6/6,2.5,0,0
-4,4.0,1.2,6/6,4.1,0,0
-8,8.0,2.4,6/6,7.6,1,0
-16,16.0,4.8,4/6,9.2,0,1

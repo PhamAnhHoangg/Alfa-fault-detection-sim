@@ -1,7 +1,0 @@
-method,faults detected,median delay s,normal flights with an alarm,alarm seconds before a fault
-random forest,12/12,2.05,0/6,0
-altitude error (5 s mean),11/12,6.7,0/6,0
-climb rate (5 s mean),9/12,4.1,1/6,0
-altitude change over 10 s,12/12,3.75,0/6,0
-pitch tracking spread (5 s std),12/12,2.05,0/6,3
-altitude error OR pitch spread,12/12,2.05,0/6,3

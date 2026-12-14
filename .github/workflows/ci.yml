@@ -17,31 +17,12 @@ jobs:
       - name: Install requirements
         run: pip install -r requirements.txt
       - name: Python files compile
-        run: python -m compileall -q scripts tools tests
+        run: python -m compileall -q replay.py tools
       - name: Screen-recorder MCP tests (without display)
         run: cd tools/screen-recorder-mcp && python -m unittest -v test_recorder
       - name: Robotics MCP tests
         run: |
-          pip install "mcp>=2,<3"
+          pip install -r tools/robotics-mcp/requirements.txt
           cd tools/robotics-mcp && python test_robotics.py && python test_ros2.py && python test_arduino.py && python test_robotstudio.py
-      - name: Vision tests (synthetic frames)
-        run: |
-          python scripts/vision/test_horizon.py
-          python scripts/vision/demo_synthetic.py
-          python scripts/vision/test_compare.py
-      - name: Dashboard server test
-        run: python tests/test_dashboard.py
-      - name: Shell scripts parse
-        run: for f in scripts/*/*.sh; do bash -n "$f"; done
-      - name: Detector runs on the committed Gazebo feature table
-        run: |
-          python scripts/detect_eval.py results/gazebo/table_gz.csv /tmp/r_gz | tee /tmp/eval.txt
-          # loose limits on purpose: the forest can differ a little between scikit-learn versions
-          detected=$(grep -oP 'fault flights detected: \K[0-9]+' /tmp/eval.txt)
-          alarms=$(grep -oP 'normal flights with any alarm: \K[0-9]+' /tmp/eval.txt)
-          test "$detected" -ge 5 && test "$alarms" -le 1
-      - name: Model training and cross-fault test run
-        run: |
-          python scripts/live/train_model.py results/gazebo/table_gz.csv /tmp/model.joblib
-          # train on the normal flights and three engine-cut flights, test on the other three
-          python scripts/cross_fault.py results/gazebo/table_gz.csv n,f1,f2,f3 f4,f5,f6 /tmp/x
+      - name: Replay one real ALFA flight
+        run: python replay.py --quiet

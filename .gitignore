@@ -1,8 +1,5 @@
-# flight logs and generated tables are large and are not committed
+# the ALFA table is downloaded from Hugging Face on first run
+data/
 *.pyc
-*.ulg
 .venv/
 __pycache__/
-out/
-rootfs_*/
-sim/generated/

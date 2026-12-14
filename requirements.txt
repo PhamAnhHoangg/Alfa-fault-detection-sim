@@ -1,8 +1,4 @@
-pyulog
 pandas
 numpy
 scikit-learn
 matplotlib
-pymavlink
-joblib
-opencv-python-headless
