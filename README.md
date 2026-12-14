@@ -44,10 +44,22 @@ How the forest is trained: `RandomForestClassifier(n_estimators=300, class_weigh
 |---|---|
 | `replay.py` | the replay: download, train, play, count, video |
 | `results/` | example replays of one engine flight (CSV and mp4) |
-| `docs/` | the two GIFs above |
+| `docs/` | the two replay GIFs above; `docs/old_px4_sim/` holds the old simulation videos |
 | `tools/` | MCP servers used during development (screen recorder, robotics) |
 
-Earlier versions of this repo ran the detector on flights from the PX4 flight simulator. That part was removed so the project uses real flight data only; it is still in the git history.
+Earlier versions of this repo ran the detector on flights from the PX4 flight simulator. That code was removed so the project uses real flight data only; it is still in the git history, and its videos are kept below.
+
+## Old PX4 simulation videos (not real data)
+
+Before this repo used ALFA only, it ran an earlier version of the detector on fixed-wing flights from the PX4 flight simulator (Gazebo, rc_cessna). These videos are kept to show that setup. They come from **simulated** flights, not real ones, and none of their numbers are used anywhere else in this project.
+
+![Gazebo chase camera and live dashboard side by side: engine cut at 25.4 s, alarm at 28 s](docs/old_px4_sim/demo_side_by_side.gif)
+
+*Simulated Gazebo flight: chase camera on the left, live alarm dashboard on the right. Engine cut at 25.4 s, alarm at 28 s. [MP4 version](docs/old_px4_sim/demo_side_by_side.mp4).*
+
+![Dashboard replay of a simulated Gazebo flight: engine cut at 25 s, alarm 2.6 s later](docs/old_px4_sim/demo_dashboard.gif)
+
+*Dashboard replay of a simulated Gazebo flight. The scripts that made these are in the git history (commit 1782095).*
 
 ## License
 
